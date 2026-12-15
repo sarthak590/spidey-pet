@@ -1,0 +1,64 @@
+# ==============================================================================
+# Step 2: Apple MLX LoRA Fine-Tuning Configuration
+# Tuned for Apple M4 with 16 GB Unified Memory
+# ==============================================================================
+
+# Ungated 4-bit base model (~1.9 GB). Base weights stay frozen; only tiny LoRA
+# adapter matrices are trained (~0.3% of total parameters).
+model: "mlx-community/Llama-3.2-3B-Instruct-4bit"
+
+# Run training (as opposed to evaluation-only).
+train: true
+
+# LoRA = Low-Rank Adaptation (attaches slim trainable A & B matrices).
+fine_tune_type: "lora"
+
+# Directory containing `train.jsonl` and `valid.jsonl` (created in Step 1).
+data: "dataset"
+
+# Fixed random seed so runs are reproducible when comparing tweaks.
+seed: 42
+
+# Number of top transformer layers to attach LoRA adapters to.
+# Top layers shape style, tone, and persona while keeping general knowledge intact.
+num_layers: 8
+
+# Number of conversation examples averaged per gradient update.
+batch_size: 2
+
+# Total gradient steps: 50 iters * 2 batch_size = 100 example views
+# (~1.15 epochs over our 87 training examples — tuned via early stopping after
+# observing validation loss bottom out around iter 25-50!).
+iters: 50
+
+# How many validation batches to evaluate (-1 evaluates the entire validation set).
+val_batches: -1
+
+# Mask the system/user prompt in the loss so gradients ONLY train on Spidey's replies!
+mask_prompt: true
+
+# Step size for updating adapter weights (7e-5 = 0.00007 — gentle to avoid overfitting).
+learning_rate: 7e-5
+
+# Print Train loss every 10 steps; evaluate unseen Val loss every 10 steps.
+steps_per_report: 10
+steps_per_eval: 10
+
+# Save checkpoint every 25 steps into `finetune/adapters/`.
+save_every: 25
+adapter_path: "finetune/adapters"
+
+# Max tokens per training conversation (plenty for our chat + [LIVE CONTEXT]).
+max_seq_length: 1024
+
+# Recompute intermediate activations during backprop to save RAM (~3 GB peak).
+grad_checkpoint: true
+
+# LoRA math parameters:
+# - rank: width of low-rank matrices A & B (8 is ideal for style/persona)
+# - dropout: randomly drops 5% of adapter neurons during training to reduce overfitting
+# - scale: multiplier controlling adapter strength relative to base weights
+lora_parameters:
+  rank: 8
+  dropout: 0.05
+  scale: 20.0

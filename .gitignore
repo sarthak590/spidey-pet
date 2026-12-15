@@ -1,0 +1,50 @@
+# ==============================================================================
+# Spidey-Pet .gitignore — Privacy & Leak Protection
+# ==============================================================================
+
+# 1. Personal / Private Data (NEVER commit real user info, notes, or audio!)
+personal_data/profile.md
+personal_data/notes/*
+!personal_data/notes/welcome_note.example.md
+personal_data/*.mp3
+personal_data/*.wav
+personal_data/*.m4a
+personal_data/*.aac
+personal_data/*.ogg
+
+# 2. Generated Training Datasets & Fine-Tuned Weights (contain personal info + large binaries)
+dataset/*.jsonl
+finetune/adapters/
+finetune/fused_model/
+finetune/Modelfile
+*.safetensors
+*.gguf
+*.bin
+
+# 3. Local Machine Planning Docs (contain local filesystem paths)
+implementation_plan.md
+implementation_plan.pdf
+
+# 4. Secrets & Environment Files
+.env
+.env.*
+*.pem
+*.key
+
+# 5. Python Virtual Environments & Caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# 6. Swift / macOS Build Artifacts & Packaged App Bundle
+SpideyPetApp/.build/
+SpideyPetApp/.swiftpm/
+SpideyPet.app/
+*.dSYM/
+
+# 7. macOS System Clutter
+.DS_Store
+**/.DS_Store
+._*
